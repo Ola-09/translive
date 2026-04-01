@@ -66,8 +66,8 @@ Start services with improved observability:
 # Terminal 1: Start Redis
 docker run -d -p 6379:6379 redis:alpine
 
-# Terminal 2: Start Worker (verbose output)
-python -m app.workers.worker
+# Terminal 2: Start Celery Worker
+celery -A app.core.celery worker --loglevel=info --pool=solo
 
 # Terminal 3: Start API
 uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -80,31 +80,34 @@ curl -X POST "http://localhost:8000/v1/transcriptions/url" \
 
 Worker output example:
 ```
-🚀 Starting transcription worker...
-🎥 Starting URL transcription: job-id
-📊 Memory: 125.3MB
-📥 Downloading from YouTube...
-✓ Download complete: /path/to/file
-🔊 Extracting audio...
-🧠 Running transcription...
-📝 Exporting results...
-✓ Task complete: job-id
+[tasks]
+  . app.tasks.transcribe.transcribe_task
+  . app.tasks.transcribe.url_transcribe_task
+
+[2026-04-01 18:41:19,153: INFO/MainProcess] celery@bros ready.
+[2026-04-01 18:41:20,000: INFO/MainProcess] Received task: app.tasks.transcribe.url_transcribe_task[job-id]
+🎥 [Celery] Starting URL transcription for job: job-id
+📥 [Celery] Downloading from YouTube...
+✓ Download complete
+🔊 [Celery] Extracting audio...
+🧠 [Celery] Running transcription...
+📝 [Celery] Exporting results...
+✅ [Celery] URL task completed successfully: job-id
 ```
 
 ## Benefits
 
 ✅ **Stability**: Prevents OOM crashes with monitoring and limits
-✅ **Reliability**: Timeouts prevent hanging processes
+✅ **Reliability**: Celery provides robust task management and retries
 ✅ **Visibility**: Detailed logging for debugging
 ✅ **Safety**: Automatic cleanup prevents disk exhaustion
-✅ **Performance**: Rate limiting prevents system overload
-✅ **Scalability**: Can handle 500MB files with proper resource allocation
+✅ **Performance**: Distributed architecture allows scaling workers
+✅ **Coverage**: Reduced VAD aggression (FIX 1) ensures higher quality transcripts
 
-## Future Enhancements
+## Distributed Architecture
 
-- Database-backed job persistence
-- Horizontal scaling with multiple workers
-- WebSocket progress updates
-- Adaptive quality selection based on available resources
-- Video pre-processing (trimming, quality reduction)
-- Automatic retry with exponential backoff
+The transition from RQ to **Celery + Redis** allows for:
+- Better task monitoring and state management
+- Reliable job results storage
+- Easier horizontal scaling by adding more worker nodes
+- Improved handling of heavy CPU-bound transcription tasks without blocking the API server

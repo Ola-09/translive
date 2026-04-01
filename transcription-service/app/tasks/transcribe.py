@@ -68,6 +68,7 @@ def url_transcribe_task(self, job_id: str, url: str):
         if temp_file_path: cleanup_file(temp_file_path)
         if video_temp_path: cleanup_file(video_temp_path)
         raise Exception(f"URL transcription failed: {str(e)}")
+@celery_app.task(bind=True, name="app.tasks.transcribe.transcribe_task")
 def transcribe_task(self, job_id: str, file_path: str):
     """
     Celery task for audio/video transcription.

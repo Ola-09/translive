@@ -4,8 +4,9 @@ A production-ready transcription service using FastAPI, faster-whisper, Redis, a
 
 ## 🚀 Production Features
 
+- **Distributed Task Queue**: Powered by **Celery + Redis** for robust background processing
 - **Smart Resource Management**: Memory monitoring, timeout protection, rate limiting
-- **Graceful Error Handling**: Detailed logging, automatic cleanup, retry-safe design
+- **Optimized VAD (Voice Activity Detection)**: Reduced aggression for better coverage (250ms silence, 200ms padding)
 - **Security Built-in**: SSRF protection, input validation, file size limits
 - **Performance Optimized**: Streaming downloads, chunked processing, progress tracking
 
@@ -13,7 +14,7 @@ A production-ready transcription service using FastAPI, faster-whisper, Redis, a
 
 - Python 3.10+
 - FastAPI
-- Redis + RQ
+- **Celery + Redis**
 - faster-whisper
 - FFmpeg
 - Uvicorn
@@ -23,151 +24,76 @@ A production-ready transcription service using FastAPI, faster-whisper, Redis, a
 
 1. Clone the repository
 2. Install dependencies: `pip install -r requirements.txt`
-3. Start Redis server (locally or via Docker)
-4. Run the worker: `python -m app.workers.worker`
-5. Run the API: `uvicorn app.main:app --reload`
+3. Ensure Redis is installed and running:
+   ```bash
+   # Using Docker:
+   docker run -d -p 6379:6379 redis:alpine
+   ```
 
 ## Running Locally
 
-### Start Redis
+To run the full architecture, start both the worker and the API server:
 
-Using Docker:
+### 1. Start Celery Worker
 ```bash
-docker run -d -p 6379:6379 redis:alpine
+source venv/bin/activate
+celery -A app.core.celery worker --loglevel=info --pool=solo
 ```
 
-### Run Worker
-
+### 2. Start API Server
 ```bash
-python -m app.workers.worker
-```
-
-### Run API Server
-
-```bash
-uvicorn app.main:app --reload
+source venv/bin/activate
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 ## ⚙️ Configuration
 
-Environment variables for resource management:
+### Optimized Transcription Settings
+The service now uses optimized VAD parameters to ensure better speech coverage and fewer missed segments:
+- `min_silence_duration_ms`: 250 (Reduced from 500)
+- `speech_pad_ms`: 200 (Reduced from 400)
 
-```bash
-# Model size (base, small, medium, large)
-WHISPER_MODEL=base
-
-# Redis
-REDIS_HOST=localhost
-REDIS_PORT=6379
-
-# File limits (bytes)
-MAX_FILE_SIZE=524288000  # 500MB
-
-# Timeouts (seconds)
-DOWNLOAD_TIMEOUT=300     # 5 minutes
-PROCESSING_TIMEOUT=1800  # 30 minutes
-
-# Memory monitoring (MB)
-MEMORY_WARNING_THRESHOLD=500
-```
-
-## 📊 Resource Management
-
-The service includes intelligent resource management:
-
-- **Memory Monitoring**: Tracks process memory and warns when threshold is exceeded
-- **Timeout Protection**: Automatic timeout for downloads (5 min) and processing (30 min)
-- **Rate Limiting**: Downloads limited to 500KB/s to prevent overload
-- **Cleanup**: Automatic temp file cleanup after each job
-- **Streaming**: Downloads use streaming to avoid loading entire file into memory
+### Environment Variables
+Edit `app/config.py` or set env vars for resource management:
+- `WHISPER_MODEL`: Model size (base, small, medium, large)
+- `REDIS_HOST`: Redis host (defaults to localhost)
+- `MAX_FILE_SIZE`: Max file size in bytes (defaults to 500MB)
+- `PROCESSING_TIMEOUT`: Audio processing timeout (defaults to 30 min)
 
 ## API Usage
 
 ### Upload File for Transcription
-
 ```bash
 curl -X POST "http://localhost:8000/v1/transcriptions" \
-  -F "file=@video.mp4"
-```
-
-Response:
-```json
-{
-  "job_id": "123e4567-e89b-12d3-a456-426614174000",
-  "status": "queued"
-}
+  -F "file=@audio.wav"
 ```
 
 ### Transcribe from URL
-
 ```bash
 curl -X POST "http://localhost:8000/v1/transcriptions/url" \
   -H "Content-Type: application/json" \
-  -d '{"url": "https://example.com/video.mp4"}'
-```
-
-Response:
-```json
-{
-  "job_id": "123e4567-e89b-12d3-a456-426614174000",
-  "status": "queued"
-}
+  -d '{"url": "https://example.com/audio.mp3"}'
 ```
 
 ### Get Job Status
-
 ```bash
-curl "http://localhost:8000/v1/transcriptions/123e4567-e89b-12d3-a456-426614174000"
-```
-
-Response:
-```json
-{
-  "status": "finished",
-  "result": {
-    "text": "Full transcript text...",
-    "segments": [
-      {"start": 0.0, "end": 2.1, "text": "Hello world"}
-    ]
-  }
-}
-```
-
-### Download Transcript
-
-TXT:
-```bash
-curl "http://localhost:8000/v1/transcriptions/123e4567-e89b-12d3-a456-426614174000/download?format=txt"
-```
-
-JSON:
-```bash
-curl "http://localhost:8000/v1/transcriptions/123e4567-e89b-12d3-a456-426614174000/download?format=json"
-```
-
-## WebSocket Live Transcription
-
-Connect to `ws://localhost:8000/v1/live`
-
-Send audio chunks as bytes.
-
-Receive text chunks in real-time.
-
-Example (using websocat):
-
-```bash
-websocat ws://localhost:8000/v1/live
-# Then send audio data
+curl "http://localhost:8000/v1/transcriptions/<job_id>"
 ```
 
 ## Testing
 
-Use the curl examples above to test the endpoints.
+1. Ensure Redis is running
+2. Start the Celery worker
+3. Start the API server
+4. Use the `curl` examples above to verify functionality.
+
+## Recent Fixes
+- **FIX 1**: Reduced VAD aggression to prevent missing words at the start/end of segments.
+- **Bugfix**: Resolved `AttributeError: 'function' object has no attribute 'delay'` in task invocation by correctly registering tasks with the Celery app instance.
 
 ## Deployment
 
 Build and run with Docker:
-
 ```bash
 docker build -t transcription-service .
 docker run -p 8000:8000 transcription-service

@@ -29,8 +29,8 @@ def _run_transcription(file_path: str) -> Dict[str, Any]:
         beam_size=5,
         vad_filter=True,
         vad_parameters=dict(
-            min_silence_duration_ms=500,
-            speech_pad_ms=400
+            min_silence_duration_ms=250,  # lower = better coverage
+            speech_pad_ms=200
         ),
         chunk_length=30,  # Force 30s chunking
         language="en"     # Force English for better stability (distil models are usually language-specific)
