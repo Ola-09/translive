@@ -1,0 +1,11 @@
+{
+  "include": ["app"],
+  "executionEnvironments": [
+    {
+      "root": ".",
+      "python": "3.13",
+      "venvPath": ".",
+      "venv": "venv"
+    }
+  ]
+}

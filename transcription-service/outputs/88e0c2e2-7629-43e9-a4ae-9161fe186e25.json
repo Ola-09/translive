@@ -1,0 +1,60 @@
+{
+  "text": " I don't know what to do, but I'm going to have to go to the library to see if I can find it. I'm not going to touch you. I won't open this... I won't open this... I'll give you a chance. I'm not sure how to do it, but I'm sure there's a way to go. And I'm sure the game's going to be a bit easier. It's going to be a little bit more difficult than I thought. I'll see you later. I'm sorry. I don't know what to do with this, but I'm not sure if I can do it or not, but I'm not sure if I can do it.",
+  "segments": [
+    {
+      "start": 120.0,
+      "end": 127.0,
+      "text": " I don't know what to do, but I'm going to have to go to the library to see if I can find it."
+    },
+    {
+      "start": 150.0,
+      "end": 170.72,
+      "text": " I'm not going to touch you."
+    },
+    {
+      "start": 170.8,
+      "end": 172.6,
+      "text": " I won't open this..."
+    },
+    {
+      "start": 172.6,
+      "end": 173.35999999999999,
+      "text": " I won't open this..."
+    },
+    {
+      "start": 193.24,
+      "end": 194.88,
+      "text": " I'll give you a chance."
+    },
+    {
+      "start": 320.72,
+      "end": 328.16,
+      "text": " I'm not sure how to do it, but I'm sure there's a way to go."
+    },
+    {
+      "start": 328.16,
+      "end": 336.04,
+      "text": " And I'm sure the game's going to be a bit easier."
+    },
+    {
+      "start": 336.04,
+      "end": 342.44000000000005,
+      "text": " It's going to be a little bit more difficult than I thought."
+    },
+    {
+      "start": 342.44,
+      "end": 362.04,
+      "text": " I'll see you later."
+    },
+    {
+      "start": 362.04,
+      "end": 369.04,
+      "text": " I'm sorry."
+    },
+    {
+      "start": 452.04,
+      "end": 462.04,
+      "text": " I don't know what to do with this, but I'm not sure if I can do it or not, but I'm not sure if I can do it."
+    }
+  ]
+}

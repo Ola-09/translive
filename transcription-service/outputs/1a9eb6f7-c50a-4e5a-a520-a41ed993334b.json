@@ -1,0 +1,27 @@
+{
+  "text": "Mr President, you have paid your own dues, you have done well, you have a good record, you are selfless, you are hard-working, you are committed and you are patriotic. Mr President, we remember when you are able to forge the unity of political parties from ACN to CPC, to ENPP, to APP, to a portion, to $1,000. , under ACN, you also supported Noo Rivado under ACN.",
+  "segments": [
+    {
+      "start": 1.14,
+      "end": 12.4,
+      "text": "Mr President, you have paid your own dues, you have done well, you have a good record, you are selfless,"
+    },
+    {
+      "start": 12.4,
+      "end": 16.48,
+      "text": "you are hard-working, you are committed and you are patriotic."
+    },
+    {
+      "start": 16.48,
+      "end": 29.06,
+      "text": "Mr President, we remember when you are able to forge the unity of political parties from ACN to CPC, to ENPP, to APP, to a portion, to $1,000."
+    },
+    {
+      "start": 29.06,
+      "end": 29.56,
+      "text": ", under ACN, you also supported Noo Rivado under ACN."
+    }
+  ],
+  "language": "en",
+  "language_probability": 1
+}

@@ -1,0 +1,13 @@
+celery[redis]
+fastapi
+uvicorn[standard]
+redis
+faster-whisper
+ffmpeg-python
+pydantic
+python-multipart
+websockets
+aiofiles
+yt-dlp
+requests
+psutil
